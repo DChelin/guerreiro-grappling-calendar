@@ -35,11 +35,22 @@ create table if not exists public.class_exceptions (
   id uuid primary key default gen_random_uuid(),
   series_id uuid not null references public.class_series(id) on delete cascade,
   occurrence_date date not null,
-  status text not null default 'cancelled' check (status in ('cancelled')),
+  status text not null default 'cancelled' check (status in ('cancelled','modified')),
+  title text,
+  start_at timestamptz,
+  end_at timestamptz,
   reason text,
   created_at timestamptz not null default now(),
-  unique(series_id, occurrence_date)
+  unique(series_id, occurrence_date),
+  constraint valid_modified_occurrence check (status <> 'modified' or (start_at is not null and end_at is not null and end_at > start_at))
 );
+
+-- Upgrade existing installations created before occurrence editing was added.
+alter table public.class_exceptions drop constraint if exists class_exceptions_status_check;
+alter table public.class_exceptions add constraint class_exceptions_status_check check (status in ('cancelled','modified'));
+alter table public.class_exceptions add column if not exists title text;
+alter table public.class_exceptions add column if not exists start_at timestamptz;
+alter table public.class_exceptions add column if not exists end_at timestamptz;
 
 create table if not exists public.admin_users (
   user_id uuid primary key references auth.users(id) on delete cascade,
