@@ -89,7 +89,7 @@ export default function App() {
   };
 
   const openEvent = (info) => setSelected(info.event);
-  const eventContent = (info) => <div className="event-content"><span className="event-time">{timeFmt(info.event.start)}</span><span className="event-name">{info.event.title}</span></div>;
+  const eventContent = (info) => <div className="event-content"><span className="event-category">{info.event.extendedProps.categoryName || 'CLASS'}</span><span className="event-name">{info.event.title}</span><span className="event-time">{timeFmt(info.event.start)} – {timeFmt(info.event.end)}</span></div>;
 
   return <div className="app-shell">
     <header className="topbar">
