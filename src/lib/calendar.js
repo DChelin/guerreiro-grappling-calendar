@@ -4,6 +4,7 @@ export const TIME_ZONE = 'Africa/Johannesburg';
 
 export const demoCategories = [
   { id: 'adult-bjj', slug: 'adult-bjj', name: 'Adult BJJ', colour: '#2563eb' },
+  { id: 'adult-competition', slug: 'adult-competition', name: 'Adult Competition Classes', colour: '#d4af37' },
   { id: 'junior-bjj', slug: 'junior-bjj', name: 'Junior BJJ', colour: '#16a34a' },
   { id: 'tiny-kids', slug: 'tiny-kids', name: 'Tiny Kids', colour: '#0d9488' },
   { id: 'mma', slug: 'mma', name: 'MMA', colour: '#dc2626' },
