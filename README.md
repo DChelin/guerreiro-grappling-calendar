@@ -5,6 +5,8 @@ Responsive class timetable for Guerreiro Grappling, built with React, Vite, Full
 ## Current milestone
 - Responsive weekly, monthly and agenda calendar views.
 - Discipline filters and class detail modal.
+- Admin login with recurring class create/edit/enable/disable controls.
+- Individual occurrence cancellation and reinstatement without cancelling a whole series.
 - South African timezone (`Africa/Johannesburg`).
 - Preview timetable for development before Supabase is configured.
 - Supabase schema for recurring weekly series, individual occurrence cancellations, category colours and admin access policies.
