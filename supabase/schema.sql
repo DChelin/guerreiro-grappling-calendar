@@ -108,6 +108,7 @@ on public.admin_users for select to authenticated using (public.is_calendar_admi
 -- Seed categories. Safe to re-run.
 insert into public.class_categories (slug, name, colour) values
   ('adult-bjj', 'Adult BJJ', '#2563eb'),
+  ('adult-competition', 'Adult Competition Classes', '#d4af37'),
   ('junior-bjj', 'Junior BJJ', '#16a34a'),
   ('tiny-kids', 'Tiny Kids', '#0d9488'),
   ('mma', 'MMA', '#dc2626'),
