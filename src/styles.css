@@ -53,14 +53,16 @@
 }
 
 
-/* Compact category marker in the mobile agenda */
-.event-colour-dot{display:none;width:8px;height:8px;min-width:8px;border-radius:50%;}
+/* Colour-coded class markers in the agenda view on desktop and mobile */
+.event-colour-dot{display:inline-block;width:8px;height:8px;min-width:8px;border-radius:50%;}
+.fc-list .event-content{display:flex;flex-direction:row;align-items:center;gap:8px;min-width:0;}
+.fc-list .event-category{font-size:10px;white-space:nowrap;}
+.fc-list .event-name{font-size:12px;line-height:1.25;}
+.fc-list .event-time{margin-left:auto;white-space:nowrap;font-size:10px;}
 @media(max-width:700px){
-  .fc-list .event-content{display:flex;flex-direction:row;align-items:center;gap:7px;min-width:0;}
-  .fc-list .event-colour-dot{display:inline-block;}
   .fc-list .event-category{display:none;}
   .fc-list .event-name{font-size:11px;line-height:1.25;}
-  .fc-list .event-time{margin-left:auto;white-space:nowrap;font-size:9px;}
+  .fc-list .event-time{font-size:9px;}
 }
 
 
