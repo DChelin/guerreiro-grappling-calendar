@@ -11,8 +11,36 @@ import { hasSupabaseConfig, supabase } from './lib/supabase.js';
 const fmt = (value, options) => new Intl.DateTimeFormat('en-ZA', { timeZone: TIME_ZONE, ...options }).format(value);
 const timeFmt = (value) => fmt(value, { hour: '2-digit', minute: '2-digit', hour12: false });
 
+function OccurrenceActions({ event, onDone }) {
+  const [reason,setReason]=useState(''); const [busy,setBusy]=useState(false); const [message,setMessage]=useState('');
+  const cancel=async()=>{setBusy(true);const {error}=await supabase.from('class_exceptions').upsert({series_id:event.extendedProps.seriesId,occurrence_date:event.extendedProps.occurrenceDate,status:'cancelled',reason:reason||null},{onConflict:'series_id,occurrence_date'});setBusy(false);if(error)setMessage(error.message);else onDone();};
+  const reinstate=async()=>{setBusy(true);const {error}=await supabase.from('class_exceptions').delete().eq('series_id',event.extendedProps.seriesId).eq('occurrence_date',event.extendedProps.occurrenceDate);setBusy(false);if(error)setMessage(error.message);else onDone();};
+  return <div className="occurrence-actions"><div className="eyebrow dark">ADMIN · THIS OCCURRENCE ONLY</div><input placeholder="Cancellation reason (optional)" value={reason} onChange={e=>setReason(e.target.value)}/><button className="primary-action" disabled={busy} onClick={cancel}>CANCEL THIS CLASS</button><button className="secondary-action" disabled={busy} onClick={reinstate}>REINSTATE / CLEAR EXCEPTION</button>{message&&<p className="form-error">{message}</p>}</div>;
+}
+
+function AdminWorkspace({ onSignOut }) {
+  const empty={title:'',category_id:'',weekday:'1',start_time:'18:30',end_time:'19:30',start_date:'2024-01-01',location:'Guerreiro Grappling',instructor:'',description:''};
+  const [rows,setRows]=useState([]);const [categories,setCategories]=useState([]);const [form,setForm]=useState(empty);const [editing,setEditing]=useState(null);const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');
+  const refresh=async()=>{const [a,b]=await Promise.all([supabase.from('class_series').select('*,class_categories(name)').order('weekday').order('start_time'),supabase.from('class_categories').select('*').order('name')]);if(a.error||b.error)setMessage(a.error?.message||b.error?.message);else{setRows(a.data||[]);setCategories(b.data||[]);if(!form.category_id&&b.data?.length)setForm(f=>({...f,category_id:b.data[0].id}));}};
+  useEffect(()=>{refresh();},[]);
+  const save=async e=>{e.preventDefault();setBusy(true);setMessage('');const payload={...form,weekday:Number(form.weekday),end_date:null,instructor:form.instructor||null,description:form.description||null};const result=editing?await supabase.from('class_series').update(payload).eq('id',editing):await supabase.from('class_series').insert(payload);setBusy(false);if(result.error)setMessage(result.error.message);else{setMessage('Class series saved.');setForm({...empty,category_id:categories[0]?.id||''});setEditing(null);refresh();}};
+  const edit=row=>{setEditing(row.id);setForm({title:row.title,category_id:row.category_id,weekday:String(row.weekday),start_time:row.start_time.slice(0,5),end_time:row.end_time.slice(0,5),start_date:row.start_date,location:row.location||'Guerreiro Grappling',instructor:row.instructor||'',description:row.description||''});};
+  const toggle=async row=>{const {error}=await supabase.from('class_series').update({is_active:!row.is_active}).eq('id',row.id);if(error)setMessage(error.message);else refresh();};
+  return <div className="admin-workspace"><p>Manage recurring classes. To cancel only one date, open that class on the timetable and use its occurrence controls.</p>
+    <form className="admin-class-form" onSubmit={save}><h4>{editing?'Edit recurring class':'Add recurring class'}</h4>
+      <label>Class name<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label>
+      <label>Category<select required value={form.category_id} onChange={e=>setForm({...form,category_id:e.target.value})}>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+      <div className="form-row"><label>Day<select value={form.weekday} onChange={e=>setForm({...form,weekday:e.target.value})}>{['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((d,i)=><option key={d} value={i}>{d}</option>)}</select></label><label>Start<input type="time" required value={form.start_time} onChange={e=>setForm({...form,start_time:e.target.value})}/></label><label>End<input type="time" required value={form.end_time} onChange={e=>setForm({...form,end_time:e.target.value})}/></label></div>
+      <label>Effective from<input type="date" required value={form.start_date} onChange={e=>setForm({...form,start_date:e.target.value})}/></label><label>Instructor<input value={form.instructor} onChange={e=>setForm({...form,instructor:e.target.value})}/></label><label>Location<input value={form.location} onChange={e=>setForm({...form,location:e.target.value})}/></label><label>Description<textarea value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
+      <button className="primary-action" disabled={busy||!categories.length}>{busy?'SAVING…':'SAVE CLASS SERIES'}</button>{editing&&<button type="button" className="secondary-action" onClick={()=>{setEditing(null);setForm({...empty,category_id:categories[0]?.id||''});}}>STOP EDITING</button>}
+    </form>{message&&<p className="form-message">{message}</p>}<h4>Class series ({rows.length})</h4>
+    <div className="admin-series-list">{rows.map(row=><div className="admin-series" key={row.id}><div><b>{row.title}</b><small>{['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][row.weekday]} · {row.start_time.slice(0,5)}–{row.end_time.slice(0,5)} · {row.class_categories?.name} · {row.is_active?'Active':'Disabled'}</small></div><div className="series-actions"><button onClick={()=>edit(row)}>Edit</button><button onClick={()=>toggle(row)}>{row.is_active?'Disable':'Enable'}</button></div></div>)}</div><button className="secondary-action" onClick={onSignOut}>SIGN OUT</button>
+  </div>;
+}
+
 export default function App() {
   const [calendarApi, setCalendarApi] = useState(null);
+  const [initialView] = useState(() => window.matchMedia('(max-width: 700px)').matches ? 'listWeek' : 'timeGridWeek');
   const [events, setEvents] = useState([]);
   const [categories, setCategories] = useState([]);
   const [selected, setSelected] = useState(null);
@@ -119,7 +147,7 @@ export default function App() {
         <div className={loading ? 'calendar-wrap is-loading' : 'calendar-wrap'}>
           <FullCalendar
             plugins={[dayGridPlugin,timeGridPlugin,listPlugin,interactionPlugin]}
-            initialView="timeGridWeek"
+            initialView={initialView}
             headerToolbar={false}
             height="auto"
             firstDay={1}
@@ -161,13 +189,14 @@ export default function App() {
       {selected.extendedProps.categoryName && <div className="modal-category">{selected.extendedProps.categoryName}</div>}
       {selected.extendedProps.instructor && <p>Instructor: {selected.extendedProps.instructor}</p>}
       {selected.extendedProps.description && <p>{selected.extendedProps.description}</p>}
+      {session && selected.extendedProps.seriesId && <OccurrenceActions event={selected} onDone={() => { setSelected(null); calendarApi?.refetchEvents(); }} />}
       <button className="primary-action" onClick={() => setSelected(null)}>GOT IT</button>
     </section></div>}
 
     {showAdmin && <div className="modal-backdrop" onClick={() => setShowAdmin(false)}><section className="class-modal admin-modal" onClick={e => e.stopPropagation()}>
       <button className="modal-close" onClick={() => setShowAdmin(false)} aria-label="Close"><X/></button>
       <div className="eyebrow dark">RESTRICTED AREA</div><h3>{session ? 'Admin access active' : 'Admin login'}</h3>
-      {!hasSupabaseConfig ? <p>Connect the Supabase project and configure the administrator account to enable secure login.</p> : session ? <><p>You are signed in. The class management workspace is the next build milestone.</p><button className="primary-action" onClick={() => supabase.auth.signOut()}>SIGN OUT</button></> : <form onSubmit={login} className="login-form"><label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required/></label>{loginError && <p className="form-error">{loginError}</p>}<button className="primary-action" type="submit">SIGN IN</button></form>}
+      {!hasSupabaseConfig ? <p>Connect the Supabase project and configure the administrator account to enable secure login.</p> : session ? <AdminWorkspace onSignOut={() => supabase.auth.signOut()} /> : <form onSubmit={login} className="login-form"><label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required/></label>{loginError && <p className="form-error">{loginError}</p>}<button className="primary-action" type="submit">SIGN IN</button></form>}
     </section></div>}
   </div>;
 }
