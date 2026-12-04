@@ -4,6 +4,7 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import listPlugin from '@fullcalendar/list';
 import interactionPlugin from '@fullcalendar/interaction';
+import luxonPlugin from '@fullcalendar/luxon3';
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock3, MapPin, Menu, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import { fetchCalendarData, TIME_ZONE } from './lib/calendar.js';
 import { hasSupabaseConfig, supabase } from './lib/supabase.js';
@@ -146,7 +147,7 @@ export default function App() {
         {error && <div className="error-notice">{error} <button onClick={() => calendarApi?.refetchEvents()}>Try again</button></div>}
         <div className={loading ? 'calendar-wrap is-loading' : 'calendar-wrap'}>
           <FullCalendar
-            plugins={[dayGridPlugin,timeGridPlugin,listPlugin,interactionPlugin]}
+            plugins={[dayGridPlugin,timeGridPlugin,listPlugin,interactionPlugin,luxonPlugin]}
             initialView={initialView}
             headerToolbar={false}
             height="auto"
@@ -160,6 +161,8 @@ export default function App() {
             expandRows={true}
             stickyHeaderDates={true}
             timeZone={TIME_ZONE}
+            slotEventOverlap={false}
+            eventMinHeight={34}
             events={visibleEvents}
             datesSet={(info) => { setCalendarApi(info.view.calendar); load(info); }}
             eventClick={openEvent}
