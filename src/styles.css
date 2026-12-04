@@ -210,3 +210,25 @@ footer {
   .topbar { border-bottom-width: 2px; }
   .calendar-toolbar { border-top-width: 2px; }
 }
+
+/* Darker, more dramatic Guerreiro hero banner */
+.hero {
+  background: linear-gradient(112deg, #080d10 0%, #0c171c 58%, #12242a 100%);
+}
+.hero:after {
+  color: rgba(255,255,255,.035);
+}
+.hero .eyebrow {
+  color: #c0d4c5;
+}
+.hero h1 em {
+  color: #c0d4c5;
+}
+.hero-copy p,
+.hero-meta {
+  color: #b3c0bf;
+}
+.hero-stamp {
+  border-color: rgba(192,212,197,.42);
+  color: #c0d4c5;
+}
