@@ -152,3 +152,61 @@
     border-color: rgba(23,23,23,.75);
   }
 }
+
+/* Guerreiro Grappling brand polish */
+:root {
+  --gg-ink: #13262f;
+  --gg-sage: #b7d2bf;
+  --gg-sage-deep: #71957c;
+  --gg-paper: #f4f5f2;
+}
+.topbar {
+  border-bottom: 3px solid var(--gg-sage-deep);
+}
+.brand-mark {
+  border-color: var(--gg-sage);
+  color: var(--gg-sage);
+  background: rgba(183,210,191,.07);
+}
+.hero {
+  background: linear-gradient(112deg, #13262f 0%, #1b343d 62%, #213d43 100%);
+}
+.hero h1 em { color: var(--gg-sage); }
+.eyebrow { color: var(--gg-sage); }
+.live-dot { background: var(--gg-sage); }
+.section-heading h2 span { color: var(--gg-sage-deep); }
+.calendar-toolbar {
+  border-top: 3px solid var(--gg-sage-deep);
+  background: #fbfcfa;
+}
+.today-button, .icon-button, .view-controls button {
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.today-button:hover, .icon-button:hover, .view-controls button:hover {
+  background: #eaf1eb;
+  border-color: #a9c2ae;
+  color: var(--gg-ink);
+}
+.category-chip.selected {
+  background: #eaf1eb;
+  border-color: #91ad98;
+  color: #243b30;
+}
+.bottom-cta {
+  border-top: 1px solid #cbd9cc;
+  border-bottom: 1px solid #cbd9cc;
+}
+.bottom-cta a, .primary-action {
+  transition: background .18s ease, transform .18s ease;
+}
+.bottom-cta a:hover, .primary-action:hover:not(:disabled) {
+  background: #294b3c;
+  transform: translateY(-1px);
+}
+footer {
+  border-top: 3px solid #71957c;
+}
+@media(max-width:700px) {
+  .topbar { border-bottom-width: 2px; }
+  .calendar-toolbar { border-top-width: 2px; }
+}
