@@ -51,3 +51,14 @@
   .event-time { font-size: 8px; }
   .fc .fc-timegrid-event .fc-event-main { padding: 1px; }
 }
+
+
+/* Compact category marker in the mobile agenda */
+.event-colour-dot{display:none;width:8px;height:8px;min-width:8px;border-radius:50%;}
+@media(max-width:700px){
+  .fc-list .event-content{display:flex;flex-direction:row;align-items:center;gap:7px;min-width:0;}
+  .fc-list .event-colour-dot{display:inline-block;}
+  .fc-list .event-category{display:none;}
+  .fc-list .event-name{font-size:11px;line-height:1.25;}
+  .fc-list .event-time{margin-left:auto;white-space:nowrap;font-size:9px;}
+}
