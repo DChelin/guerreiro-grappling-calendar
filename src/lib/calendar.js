@@ -1,3 +1,5 @@
+import { DateTime } from 'luxon';
+
 export const TIME_ZONE = 'Africa/Johannesburg';
 
 export const demoCategories = [
@@ -33,26 +35,25 @@ const schedule = [
   ['Open Mat','open-mat',6,'10:15','11:30'],
 ];
 
-const dateKey = (d) => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
-const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const zonedDate = (value) => DateTime.fromJSDate(value, { zone: TIME_ZONE }).startOf('day');
+const isoDate = (value) => value.toISODate();
 
 export function makeDemoEvents(start, end, hidden = []) {
   const events = [];
-  const cursor = new Date(start); cursor.setHours(0,0,0,0);
-  while (cursor < end) {
-    const jsDay = cursor.getDay();
-    const weekday = jsDay === 0 ? 7 : jsDay;
+  const last = zonedDate(end);
+  for (let cursor = zonedDate(start); cursor < last; cursor = cursor.plus({ days: 1 })) {
+    const weekday = cursor.weekday % 7; // Luxon: Monday=1 ... Sunday=7; schedule: Sunday=0
     for (const [title, slug, day, from, to] of schedule) {
       if (day !== weekday || hidden.includes(slug)) continue;
-      const date = dateKey(cursor);
+      const date = isoDate(cursor);
       events.push({
         id: `demo-${date}-${slug}-${from.replace(':','')}-${title.replace(/[^a-z]/gi,'')}`,
         title, start: `${date}T${from}:00`, end: `${date}T${to}:00`,
         backgroundColor: demoCategories.find(c => c.slug === slug)?.colour || '#2563eb',
-        borderColor: 'transparent', extendedProps: { category: slug, categoryName: demoCategories.find(c => c.slug === slug)?.name, location: 'Guerreiro Grappling', demo: true }
+        borderColor: 'transparent',
+        extendedProps: { category: slug, categoryName: demoCategories.find(c => c.slug === slug)?.name, location: 'Guerreiro Grappling', demo: true }
       });
     }
-    cursor.setDate(cursor.getDate()+1);
   }
   return events;
 }
@@ -70,15 +71,15 @@ export async function fetchCalendarData(start, end) {
   if (categoriesResult.error) throw categoriesResult.error;
 
   const events = [];
-  const first = new Date(start); first.setHours(0,0,0,0);
-  const last = new Date(end); last.setHours(0,0,0,0);
+  const first = zonedDate(start);
+  const last = zonedDate(end);
   for (const series of seriesResult.data || []) {
-    const anchor = new Date(`${series.start_date}T12:00:00`);
-    const from = new Date(Math.max(first.getTime(), anchor.getTime()));
-    const offset = (series.weekday - (from.getDay() || 7) + 7) % 7;
-    from.setDate(from.getDate()+offset);
-    for (let day = new Date(from); day < last; day.setDate(day.getDate()+7)) {
-      const key = dateKey(day);
+    const anchor = DateTime.fromISO(series.start_date, { zone: TIME_ZONE }).startOf('day');
+    let day = (first > anchor ? first : anchor);
+    const offset = (series.weekday - (day.weekday % 7) + 7) % 7;
+    day = day.plus({ days: offset });
+    for (; day < last; day = day.plus({ weeks: 1 })) {
+      const key = isoDate(day);
       if (series.end_date && key > series.end_date) continue;
       const exception = (exceptionsResult.data || []).find(x => x.series_id === series.id && x.occurrence_date === key);
       if (exception?.status === 'cancelled') continue;
