@@ -116,7 +116,7 @@ export default function App() {
           <div className="eyebrow"><span className="live-dot"/> TRAIN WITH PURPOSE</div>
           <h1>YOUR NEXT<br/><em>SESSION</em> STARTS HERE.</h1>
           <p>Find your class. Put in the work. Become stronger together.</p>
-          <div className="hero-meta"><span><MapPin size={15}/> Guerreiro Grappling</span><span><Clock3 size={15}/> South African time</span></div>
+          <div className="hero-meta"><a className="hero-location-link" href="https://www.google.com/maps/place/guerreiro+grappling/data=!4m2!3m1!1s0x1ef6fbfa4d9c78e1:0xbf24b6fbe562f653?sa=X&ved=1t:242&ictx=111" target="_blank" rel="noopener noreferrer"><MapPin size={15}/> Guerreiro Grappling</a><span><Clock3 size={15}/> South African time</span></div>
         </div>
       </section>
 
