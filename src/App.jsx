@@ -99,9 +99,8 @@ export default function App() {
 
   return <div className="app-shell">
     <header className="topbar">
-      <a className="brand" href="#" aria-label="Guerreiro Grappling home">
-        <div className="brand-mark">G</div>
-        <div><span className="brand-name">GUERREIRO</span><span className="brand-sub">GRAPPLING</span></div>
+      <a className="brand" href="https://guerreirograppling.co.za/" aria-label="Guerreiro Grappling home">
+        <img className="brand-logo" src="https://guerreirograppling.co.za/wp-content/uploads/2024/04/Guerreiro-Grappling-Logo-trans.png" alt="Guerreiro Grappling" />
       </a>
       <nav className={mobileMenu ? 'nav-links open' : 'nav-links'}>
         <a className="nav-active" href="#timetable" onClick={() => setMobileMenu(false)}>Timetable</a>
