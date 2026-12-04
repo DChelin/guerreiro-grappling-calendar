@@ -100,5 +100,21 @@ export async function fetchCalendarData(start, end) {
       });
     }
   }
+  for (const closure of closures) {
+    const closureStart = DateTime.fromISO(closure.start_date, { zone: TIME_ZONE }).startOf('day');
+    const closureEndExclusive = DateTime.fromISO(closure.end_date, { zone: TIME_ZONE }).startOf('day').plus({ days: 1 });
+    if (closureEndExclusive <= first || closureStart >= last) continue;
+    events.push({
+      id: `gym-closure-${closure.start_date}-${closure.end_date}`,
+      title: 'GYM CLOSED',
+      start: closureStart.toISODate(),
+      end: closureEndExclusive.toISODate(),
+      allDay: true,
+      backgroundColor: '#9f2f2f',
+      borderColor: '#7e2424',
+      classNames: ['gym-closure-event'],
+      extendedProps: { isClosure: true, closureReason: closure.reason || 'Gym closed' }
+    });
+  }
   return { events, categories: categoriesResult.data || [], demo: false };
 }
