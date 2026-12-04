@@ -62,14 +62,17 @@ export function makeDemoEvents(start, end, hidden = []) {
 export async function fetchCalendarData(start, end) {
   const { supabase } = await import('./supabase.js');
   if (!supabase) return { events: makeDemoEvents(start, end), categories: demoCategories, demo: true };
-  const [seriesResult, exceptionsResult, categoriesResult] = await Promise.all([
+  const [seriesResult, exceptionsResult, categoriesResult, closuresResult] = await Promise.all([
     supabase.from('class_series').select('*, class_categories(id,slug,name,colour)').eq('is_active', true),
     supabase.from('class_exceptions').select('series_id,occurrence_date,status,reason,title,start_at,end_at'),
-    supabase.from('class_categories').select('*').order('name')
+    supabase.from('class_categories').select('*').order('name'),
+    supabase.from('gym_closures').select('start_date,end_date,reason')
   ]);
   if (seriesResult.error) throw seriesResult.error;
   if (exceptionsResult.error) throw exceptionsResult.error;
   if (categoriesResult.error) throw categoriesResult.error;
+  if (closuresResult.error) throw closuresResult.error;
+  const closures = closuresResult.data || [];
 
   const events = [];
   const first = zonedDate(start);
@@ -82,6 +85,7 @@ export async function fetchCalendarData(start, end) {
     for (; day < last; day = day.plus({ weeks: 1 })) {
       const key = isoDate(day);
       if (series.end_date && key > series.end_date) continue;
+      if (closures.some(closure => key >= closure.start_date && key <= closure.end_date)) continue;
       const exception = (exceptionsResult.data || []).find(x => x.series_id === series.id && x.occurrence_date === key);
       if (exception?.status === 'cancelled') continue;
       const cat = series.class_categories || {};
