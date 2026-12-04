@@ -48,7 +48,7 @@ export function makeDemoEvents(start, end, hidden = []) {
       const date = isoDate(cursor);
       events.push({
         id: `demo-${date}-${slug}-${from.replace(':','')}-${title.replace(/[^a-z]/gi,'')}`,
-        title, start: `${date}T${from}:00`, end: `${date}T${to}:00`,
+        title, start: `${date}T${from}:00+02:00`, end: `${date}T${to}:00+02:00`,
         backgroundColor: demoCategories.find(c => c.slug === slug)?.colour || '#2563eb',
         borderColor: 'transparent',
         extendedProps: { category: slug, categoryName: demoCategories.find(c => c.slug === slug)?.name, location: 'Guerreiro Grappling', demo: true }
@@ -87,8 +87,8 @@ export async function fetchCalendarData(start, end) {
       events.push({
         id: `${series.id}-${key}`,
         title: exception?.title || series.title,
-        start: exception?.start_at || `${key}T${series.start_time}`,
-        end: exception?.end_at || `${key}T${series.end_time}`,
+        start: exception?.start_at || `${key}T${series.start_time}+02:00`,
+        end: exception?.end_at || `${key}T${series.end_time}+02:00`,
         backgroundColor: cat.colour || '#2563eb',
         borderColor: 'transparent',
         extendedProps: { category: cat.slug, categoryName: cat.name, location: series.location, instructor: series.instructor, description: series.description, seriesId: series.id, occurrenceDate: key, exceptionReason: exception?.reason }
