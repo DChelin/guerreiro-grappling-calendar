@@ -136,3 +136,19 @@
   .closure-banner-title { font-size: 9px; letter-spacing: .6px; }
   .closure-banner-reason { font-size: 9px; }
 }
+
+
+/* Improve mobile gym-closure banner contrast */
+@media(max-width:700px) {
+  .fc .fc-daygrid-event.gym-closure-event,
+  .fc .fc-timegrid-event.gym-closure-event {
+    background: #f3b7b7 !important;
+  }
+  .fc .gym-closure-event .fc-event-main,
+  .gym-closure-banner {
+    color: #171717 !important;
+  }
+  .closure-banner-icon {
+    border-color: rgba(23,23,23,.75);
+  }
+}
