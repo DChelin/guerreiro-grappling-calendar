@@ -62,7 +62,7 @@ export async function fetchCalendarData(start, end) {
   if (!supabase) return { events: makeDemoEvents(start, end), categories: demoCategories, demo: true };
   const [seriesResult, exceptionsResult, categoriesResult] = await Promise.all([
     supabase.from('class_series').select('*, class_categories(id,slug,name,colour)').eq('is_active', true),
-    supabase.from('class_exceptions').select('series_id,occurrence_date,status,reason'),
+    supabase.from('class_exceptions').select('series_id,occurrence_date,status,reason,title,start_at,end_at'),
     supabase.from('class_categories').select('*').order('name')
   ]);
   if (seriesResult.error) throw seriesResult.error;
@@ -85,12 +85,12 @@ export async function fetchCalendarData(start, end) {
       const cat = series.class_categories || {};
       events.push({
         id: `${series.id}-${key}`,
-        title: series.title,
-        start: `${key}T${series.start_time}`,
-        end: `${key}T${series.end_time}`,
+        title: exception?.title || series.title,
+        start: exception?.start_at || `${key}T${series.start_time}`,
+        end: exception?.end_at || `${key}T${series.end_time}`,
         backgroundColor: cat.colour || '#2563eb',
         borderColor: 'transparent',
-        extendedProps: { category: cat.slug, categoryName: cat.name, location: series.location, instructor: series.instructor, description: series.description, seriesId: series.id }
+        extendedProps: { category: cat.slug, categoryName: cat.name, location: series.location, instructor: series.instructor, description: series.description, seriesId: series.id, occurrenceDate: key, exceptionReason: exception?.reason }
       });
     }
   }
