@@ -62,3 +62,20 @@
   .fc-list .event-name{font-size:11px;line-height:1.25;}
   .fc-list .event-time{margin-left:auto;white-space:nowrap;font-size:9px;}
 }
+
+
+/* Admin gym closure date-range manager */
+.closure-manager{margin:22px 0;padding:16px;background:#fffaf0;border:1px solid #eadfbe}
+.closure-manager>h4{margin:0 0 5px;color:#6c5520;font:800 20px 'Barlow Condensed'}
+.closure-manager>p{margin:0 0 13px;color:#786b4d;font-size:11px;line-height:1.5}
+.closure-form{display:grid;gap:10px}
+.closure-form label{display:grid;gap:5px;color:#6c6046;font-size:10px;font-weight:800}
+.closure-form input{width:100%;border:1px solid #e5d9b9;background:#fff;padding:10px;color:#25372e;font:12px 'DM Sans';border-radius:2px}
+.closure-form .primary-action{background:#76602b}
+.closure-list{display:grid;gap:7px;margin-top:12px}
+.closure-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;background:#fff;border:1px solid #eee5d0}
+.closure-item b,.closure-item small{display:block}
+.closure-item b{font-size:11px;color:#514322}
+.closure-item small{font-size:10px;color:#887b5c;margin-top:4px}
+.closure-item button{border:1px solid #e4d8b8;background:#fff;color:#80672e;padding:7px 10px;font-size:10px;font-weight:800;cursor:pointer}
+.closure-empty{font-size:11px;color:#897d62}
