@@ -78,7 +78,7 @@ export default function App() {
   }, []);
 
   const visibleEvents = useMemo(() => activeCategories.length
-    ? events.filter(e => activeCategories.includes(e.extendedProps?.category))
+    ? events.filter(e => e.extendedProps?.isClosure || activeCategories.includes(e.extendedProps?.category))
     : events, [events, activeCategories]);
 
   const changeView = (view) => calendarApi?.changeView(view);
@@ -92,8 +92,10 @@ export default function App() {
     else { setShowAdmin(false); setPassword(''); }
   };
 
-  const openEvent = (info) => setSelected(info.event);
-  const eventContent = (info) => <div className="event-content"><span className="event-colour-dot" style={{backgroundColor:info.event.backgroundColor || '#64748b'}} aria-hidden="true"/><span className="event-category">{info.event.extendedProps.categoryName || 'CLASS'}</span><span className="event-name">{info.event.title}</span><span className="event-time">{timeFmt(info.event.start)} – {timeFmt(info.event.end)}</span></div>;
+  const openEvent = (info) => { if (!info.event.extendedProps.isClosure) setSelected(info.event); };
+  const eventContent = (info) => info.event.extendedProps.isClosure
+    ? <div className="gym-closure-banner"><span className="closure-banner-icon">!</span><span className="closure-banner-title">GYM CLOSED</span><span className="closure-banner-reason">{info.event.extendedProps.closureReason}</span></div>
+    : <div className="event-content"><span className="event-colour-dot" style={{backgroundColor:info.event.backgroundColor || '#64748b'}} aria-hidden="true"/><span className="event-category">{info.event.extendedProps.categoryName || 'CLASS'}</span><span className="event-name">{info.event.title}</span><span className="event-time">{timeFmt(info.event.start)} – {timeFmt(info.event.end)}</span></div>;
 
   return <div className="app-shell">
     <header className="topbar">
@@ -156,7 +158,7 @@ export default function App() {
             height="auto"
             firstDay={1}
             weekends={true}
-            allDaySlot={false}
+            allDaySlot={true}
             slotMinTime="06:00:00"
             slotMaxTime="22:00:00"
             slotDuration="00:30:00"
