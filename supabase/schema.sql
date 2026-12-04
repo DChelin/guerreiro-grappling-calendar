@@ -177,3 +177,8 @@ where not exists (
 -- insert into public.admin_users (user_id)
 -- select id from auth.users where email = 'YOUR-LOGIN-EMAIL'
 -- on conflict (user_id) do nothing;
+
+
+-- Explicit privileges for the gym closure feature.
+grant select on public.gym_closures to anon, authenticated;
+grant insert, update, delete on public.gym_closures to authenticated;
