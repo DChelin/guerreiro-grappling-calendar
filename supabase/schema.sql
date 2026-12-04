@@ -52,6 +52,15 @@ alter table public.class_exceptions add column if not exists title text;
 alter table public.class_exceptions add column if not exists start_at timestamptz;
 alter table public.class_exceptions add column if not exists end_at timestamptz;
 
+create table if not exists public.gym_closures (
+  id uuid primary key default gen_random_uuid(),
+  start_date date not null,
+  end_date date not null,
+  reason text not null default 'Gym closed',
+  created_at timestamptz not null default now(),
+  constraint valid_gym_closure_dates check (end_date >= start_date)
+);
+
 create table if not exists public.admin_users (
   user_id uuid primary key references auth.users(id) on delete cascade,
   created_at timestamptz not null default now()
@@ -73,6 +82,7 @@ alter table public.class_categories enable row level security;
 alter table public.class_series enable row level security;
 alter table public.class_exceptions enable row level security;
 alter table public.admin_users enable row level security;
+alter table public.gym_closures enable row level security;
 
 drop policy if exists "Public can read categories" on public.class_categories;
 create policy "Public can read categories"
@@ -104,6 +114,15 @@ using (public.is_calendar_admin()) with check (public.is_calendar_admin());
 drop policy if exists "Admins can read admin list" on public.admin_users;
 create policy "Admins can read admin list"
 on public.admin_users for select to authenticated using (public.is_calendar_admin());
+
+drop policy if exists "Public can read gym closures" on public.gym_closures;
+create policy "Public can read gym closures"
+on public.gym_closures for select to anon, authenticated using (true);
+
+drop policy if exists "Admins manage gym closures" on public.gym_closures;
+create policy "Admins manage gym closures"
+on public.gym_closures for all to authenticated
+using (public.is_calendar_admin()) with check (public.is_calendar_admin());
 
 -- Seed categories. Safe to re-run.
 insert into public.class_categories (slug, name, colour) values
