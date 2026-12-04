@@ -118,7 +118,6 @@ export default function App() {
           <p>Find your class. Put in the work. Become stronger together.</p>
           <div className="hero-meta"><span><MapPin size={15}/> Guerreiro Grappling</span><span><Clock3 size={15}/> South African time</span></div>
         </div>
-        <div className="hero-stamp"><span>DISCIPLINE</span><strong>OVER</strong><span>EVERYTHING</span><b>GG / 01</b></div>
       </section>
 
       <section className="calendar-section">
