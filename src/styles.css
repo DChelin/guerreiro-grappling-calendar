@@ -58,10 +58,10 @@
 .fc-list .event-content{display:flex;flex-direction:row;align-items:center;gap:8px;min-width:0;}
 .fc-list .event-category{font-size:10px;white-space:nowrap;}
 .fc-list .event-name{font-size:12px;line-height:1.25;}
-.fc-list .event-time{margin-left:auto;white-space:nowrap;font-size:10px;}
+/* Use one custom time display on all screen sizes; suppress FullCalendar's duplicate column */
+.fc-list .fc-list-event-time{display:none;}
+.fc-list .event-time{margin-left:auto;white-space:nowrap;font-size:10px;font-weight:800;}
 @media(max-width:700px){
-  /* Keep the custom class time and hide FullCalendar's separate time column */
-  .fc-list .fc-list-event-time{display:none;}
   .fc-list .event-category{display:none;}
   .fc-list .event-name{font-size:11px;line-height:1.25;}
   .fc-list .event-time{font-size:9px;font-weight:800;}
