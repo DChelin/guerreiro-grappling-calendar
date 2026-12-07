@@ -55,14 +55,26 @@ export default function App() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [showAdmin, setShowAdmin] = useState(false);
   const [session, setSession] = useState(null);
+  const [isCalendarAdmin, setIsCalendarAdmin] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    const verifyAdmin = async (activeSession) => {
+      if (!activeSession) { setIsCalendarAdmin(false); return; }
+      const { data, error } = await supabase.rpc('is_calendar_admin');
+      setIsCalendarAdmin(!error && data === true);
+    };
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      verifyAdmin(data.session);
+    });
+    const { data } = supabase.auth.onAuthStateChange((_event, next) => {
+      setSession(next);
+      verifyAdmin(next);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -195,7 +207,7 @@ export default function App() {
       {selected.extendedProps.categoryName && <div className="modal-category">{selected.extendedProps.categoryName}</div>}
       {selected.extendedProps.instructor && <p>Instructor: {selected.extendedProps.instructor}</p>}
       {selected.extendedProps.description && <p>{selected.extendedProps.description}</p>}
-      {session && selected.extendedProps.seriesId && <OccurrenceActions event={selected} onDone={() => { setSelected(null); calendarApi?.refetchEvents(); }} />}
+      {isCalendarAdmin && selected.extendedProps.seriesId && <OccurrenceActions event={selected} onDone={() => { setSelected(null); calendarApi?.refetchEvents(); }} />}
       <button className="primary-action" onClick={() => setSelected(null)}>GOT IT</button>
     </section></div>}
 
