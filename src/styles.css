@@ -60,9 +60,11 @@
 .fc-list .event-name{font-size:12px;line-height:1.25;}
 .fc-list .event-time{margin-left:auto;white-space:nowrap;font-size:10px;}
 @media(max-width:700px){
+  /* Keep the custom class time and hide FullCalendar's separate time column */
+  .fc-list .fc-list-event-time{display:none;}
   .fc-list .event-category{display:none;}
   .fc-list .event-name{font-size:11px;line-height:1.25;}
-  .fc-list .event-time{font-size:9px;}
+  .fc-list .event-time{font-size:9px;font-weight:800;}
 }
 
 
